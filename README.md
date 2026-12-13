@@ -74,7 +74,7 @@ Rows that were Approved or Reviewed become **Under Review** when their content c
    - builds `ROPA-Assistant.exe` (one file) and `ROPA-Assistant-portable.zip` (one folder, which starts faster);
    - runs `ROPA-Assistant.exe --selftest`, which scans synthetic sample documents with OCR, runs a mock AI, writes and re-writes a register built from a generic stand-in template (`ropa/templategen.py`), does a draft round-trip, and checks Windows Credential Manager and WebView2;
    - uploads the results as build artifacts.
-3. Tag a release (`git tag v1.0.0 && git push --tags`) to attach the files to a GitHub Release.
+3. **Releases are automatic**: when `__version__` in `ropa/__init__.py` changes and is pushed to `main`, the workflow publishes GitHub Release `v<version>` with the exe and zip attached. Pushing a `v*` tag does the same.
 
 To build locally instead, run `build_exe.bat` (needs Python 3.12). For an internal build that ships with the template, put it in `assets/` as `ROPA_Template*.xlsx` before building. The file is git-ignored, so it is never committed. Do not publish that build.
 

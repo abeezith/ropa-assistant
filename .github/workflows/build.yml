@@ -57,10 +57,31 @@ jobs:
             ROPA-Assistant-portable.zip
             selftest_exe.json
 
-      - name: Publish release (tags only)
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Version
+        id: ver
+        shell: pwsh
+        run: |
+          $v = python -c "import ropa; print(ropa.__version__)"
+          "version=$v" >> $env:GITHUB_OUTPUT
+          $exists = git ls-remote --tags origin "refs/tags/v$v"
+          if ($exists) { "new=false" >> $env:GITHUB_OUTPUT } else { "new=true" >> $env:GITHUB_OUTPUT }
+
+      # A release is published automatically when ropa/__init__.py has a version that is not yet tagged
+      # (push to main), or when a v* tag is pushed.
+      - name: Publish release
+        if: (github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.ver.outputs.new == 'true') || startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('v{0}', steps.ver.outputs.version) }}
+          name: ROPA Assistant ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('v{0}', steps.ver.outputs.version) }}
+          target_commitish: ${{ github.sha }}
+          body: |
+            **Download** `ROPA-Assistant.exe` (single file) or `ROPA-Assistant-portable.zip` (unzip and run `ROPA-Assistant.exe`; starts faster).
+
+            First run: choose your organisation's ROPA template (or the master register) when asked, then set the AI provider and key in Settings. The template is not included in this public build.
+            The exe is unsigned: if Windows SmartScreen warns, choose "More info" > "Run anyway" (or ask IT to allow it).
+
+            This build passed the Windows self-test (document reading, OCR, register write/update, Excel draft round-trip, Credential Manager, WebView2).
           files: |
             dist/ROPA-Assistant.exe
             ROPA-Assistant-portable.zip
