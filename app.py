@@ -225,6 +225,14 @@ def selftest(out_path, unblocked=0):
         d = api.export_draft(os.path.join(work, "draft.xlsx"))
         c["draft_export"] = bool(d.get("ok"))
         c["draft_import"] = bool(api.import_draft(os.path.join(work, "draft.xlsx")).get("ok"))
+        # files must be clean for Excel (openpyxl/LibreOffice tolerate things Excel rejects)
+        from ropa.xlsxcheck import lint
+        c["excel_lint"] = {os.path.basename(p): lint(p) for p in (master, os.path.join(work, "draft.xlsx"))}
+        keep = os.path.join(os.path.dirname(os.path.abspath(out_path)), "selftest_files")
+        os.makedirs(keep, exist_ok=True)
+        import shutil
+        for p in (master, os.path.join(work, "draft.xlsx"), tpl):
+            shutil.copy2(p, keep)
         # keyring (Windows Credential Manager)
         try:
             from ropa import settings as S
@@ -248,7 +256,7 @@ def selftest(out_path, unblocked=0):
             c["webview_error"] = str(e)[:300]
         crit = [c["scan_files"] >= 10, not c["scan_failed"], c["ocr_mou"], c["eml_attachment"], not c["analyze_error"],
                 c["activities"] >= 1, c["commit_ok"], c["dropdowns_in_master"] >= 10, c["recommit_ok"], c["draft_export"],
-                c["draft_import"], c["webview_import"]]
+                c["draft_import"], c["webview_import"], not any(c["excel_lint"].values())]
         if sys.platform == "win32":
             crit += [c.get("keyring_roundtrip", False), c.get("edgechromium_import", False)]
         report["ok"] = all(crit)

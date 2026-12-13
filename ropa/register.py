@@ -192,7 +192,8 @@ def _apply_validations(ws, schema, last_row):
         if f.kind == "dropdown" and f.list_name in schema.list_ranges:
             by_list.setdefault(f.list_name, []).append(f.col)
     for lname, cols in by_list.items():
-        dv = DataValidation(type="list", formula1="=" + schema.list_ranges[lname], allow_blank=True,
+        # no leading "=": Excel's file format stores the bare reference and reports "=..." as damage
+        dv = DataValidation(type="list", formula1=schema.list_ranges[lname], allow_blank=True,
                             showErrorMessage=True, errorTitle="Invalid entry", error="Pick from the list")
         for c in cols:
             dv.add(f"{c}{FIRST_DATA_ROW}:{c}{end}")
@@ -271,12 +272,28 @@ def _fill_card(wb, schema, values):
         cell.border = Border(left=THIN, right=THIN, top=THIN, bottom=THIN)
 
 
-def _fix_freeze(ws):
-    fp = ws.freeze_panes
-    if fp:
-        m = re.match(r"([A-Z]+)(\d+)", fp)
-        if m and len(m.group(1)) > 1:   # template freezes at BP3, which locks 67 columns on screen
-            ws.freeze_panes = "C3"
+def _repair_views(wb):
+    """Make every sheet view valid for Excel: one selection per pane, only panes the split has, at most 4.
+
+    Also scrolls a frozen sheet back to its first unfrozen cell (the template opens scrolled to column BP).
+    Fixes files written by v1.0.0/1.0.1, which added duplicate selections.
+    """
+    from openpyxl.utils import get_column_letter as _gcl
+    for ws in wb.worksheets:
+        for view in ws.views.sheetView:
+            pane = view.pane
+            xs = bool(pane and pane.xSplit and float(pane.xSplit) > 0)
+            ys = bool(pane and pane.ySplit and float(pane.ySplit) > 0)
+            allowed = {"topLeft", None} | ({"topRight"} if xs else set()) | ({"bottomLeft"} if ys else set()) | ({"bottomRight"} if xs and ys else set())
+            keep = {}
+            for sel in view.selection:
+                if sel.pane in allowed:
+                    keep[sel.pane] = sel          # last one wins (the template's own selection)
+            view.selection = list(keep.values())[:4]
+            if pane is not None and pane.state == "frozen" and (xs or ys):
+                pane.topLeftCell = f"{_gcl(int(float(pane.xSplit or 0)) + 1)}{int(float(pane.ySplit or 0)) + 1}"
+                if pane.activePane not in allowed:
+                    pane.activePane = "bottomRight" if xs and ys else ("topRight" if xs else "bottomLeft")
 
 
 def _bump(version):
@@ -393,7 +410,7 @@ def commit(path, template, schema, activities, user=None, card_id=None, project_
                     cell.alignment = Alignment(wrap_text=True, vertical="top")
                 rr += 1
         _apply_validations(ws, schema, last)
-        _fix_freeze(ws)
+        _repair_views(wb)
         if card_id:
             card_vals = next((a for a in activities if str(a.get("Activity ID")) == card_id), None)
             if card_vals:
@@ -412,6 +429,23 @@ def commit(path, template, schema, activities, user=None, card_id=None, project_
             os.remove(tmp)
             raise RegisterBusy("Could not replace the register - it is probably open in Excel. Close it and try again.")
     return {"path": path, "backup": bk, "created": created, "results": results}
+
+
+def repair_workbook(path, schema):
+    """Rewrite a ROPA workbook made by v1.0.0/1.0.1 so Excel opens it without complaint. Backs it up first."""
+    with RegisterLock(path, wait_seconds=20):
+        check_writable(path)
+        bk = backup(path)
+        wb = load_workbook(path)
+        if schema.ropa_sheet in wb.sheetnames:
+            ws = wb[schema.ropa_sheet]
+            _apply_validations(ws, schema, _last_used_row(ws))
+        _repair_views(wb)
+        tmp = os.path.join(os.path.dirname(path) or ".", f".~ropa_tmp_{os.getpid()}_{os.path.basename(path)}")
+        wb.save(tmp)
+        wb.close()
+        os.replace(tmp, path)
+    return bk
 
 
 # ------------------------------------------------------------------ draft export/import
@@ -503,7 +537,7 @@ def export_draft(out_path, template, schema, activities_full):
             ins.cell(base + i, 1).fill = fill
             ins.cell(base + i, 2).value = txt
     _apply_validations(ws, schema, r)
-    _fix_freeze(ws)
+    _repair_views(wb)
     wb.save(out_path)
     wb.close()
     return out_path

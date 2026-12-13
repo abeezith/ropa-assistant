@@ -44,6 +44,18 @@ jobs:
           Get-Content selftest_exe.json
           if ($p.ExitCode -ne 0) { throw "Self-test of the built exe failed" }
 
+      - name: Excel-safety check of files written by the exe
+        run: python -m ropa.xlsxcheck selftest_files/PF_ROPA_Master.xlsx selftest_files/draft.xlsx
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Schema validation with Microsoft Open XML SDK
+        continue-on-error: true
+        shell: pwsh
+        run: dotnet run --project tools/OoxmlValidate -- (Get-ChildItem selftest_files/*.xlsx).FullName
+
       - name: Build one-folder version (faster start)
         shell: pwsh
         run: |

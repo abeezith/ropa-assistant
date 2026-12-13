@@ -653,6 +653,28 @@ class Api:
         self.save_settings({"master_path": path})
         return {"ok": True, "path": path}
 
+    def repair_file(self, path=None):
+        """Fix a register or draft written by v1.0.0/1.0.1 that Excel reports as damaged."""
+        self._need_schema()
+        if not path:
+            path = self.pick_file("repair_open")
+        if not path:
+            return {"ok": False, "message": "Cancelled"}
+        path = path.strip().strip('"')
+        if not os.path.isfile(path):
+            return {"ok": False, "message": f"File not found: {path}"}
+        from .xlsxcheck import lint
+        before = lint(path)
+        if not before:
+            return {"ok": True, "message": "This file has no known problems; nothing changed.", "path": path}
+        try:
+            bk = register.repair_workbook(path, self.schema)
+        except register.RegisterBusy as e:
+            return {"ok": False, "message": str(e)}
+        after = lint(path)
+        return {"ok": not after, "path": path, "backup": bk, "fixed": len(before) - len(after),
+                "message": "Repaired - it should now open in Excel." if not after else "Some problems remain: " + "; ".join(after[:3])}
+
     def register_rows(self):
         master = self.settings.get("master_path") or ""
         if not master or not os.path.exists(master) or self.schema is None:

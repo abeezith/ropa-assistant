@@ -117,7 +117,7 @@ def make_template(path):
         if h in COLUMN_LIST:
             by_list.setdefault(COLUMN_LIST[h], []).append(letter)
     for name, cols in by_list.items():
-        dv = DataValidation(type="list", formula1="=" + ranges[name], allow_blank=True)
+        dv = DataValidation(type="list", formula1=ranges[name], allow_blank=True)
         for letter in cols:
             dv.add(f"{letter}3:{letter}60")
         ws.add_data_validation(dv)

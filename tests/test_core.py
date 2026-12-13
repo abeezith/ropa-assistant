@@ -11,6 +11,7 @@ from ropa import llm, register, rules  # noqa: E402
 from ropa.pii import mask_text, verhoeff_ok  # noqa: E402
 from ropa.schema import load_schema, normalize_choice  # noqa: E402
 from ropa.templategen import make_template  # noqa: E402
+from ropa.xlsxcheck import lint  # noqa: E402
 import tempfile  # noqa: E402
 
 # Generic stand-in template: the organisation's own template is not kept in the repository.
@@ -205,6 +206,7 @@ def test_commit_update_by_id_and_validations(tmp_path, schema):
     assert x.count("<dataValidation ") >= 10
     s2 = load_schema(p)  # dropdown mapping survives a round trip through our writer
     assert s2.by_header["Lawful Basis"].kind == "dropdown"
+    assert lint(p) == []
 
 
 def test_concurrent_commits_do_not_lose_rows(tmp_path, schema):
@@ -239,3 +241,43 @@ def test_draft_from_filled_register_does_not_leak_rows(tmp_path, schema):
     out = register.export_draft(str(tmp_path / "draft.xlsx"), p, schema, [act])  # template = the filled register
     rows = register.import_draft(out, schema)
     assert [r["Activity ID"] for r in rows] == ["PF-Y-001"]
+    assert lint(out) == []
+
+
+def test_frozen_template_written_twice_stays_valid(tmp_path, schema):
+    """Regression: v1.0.0/1.0.1 added duplicate pane selections and '=Lists!..' formulas (Excel: 'damaged file')."""
+    from openpyxl import load_workbook
+    from openpyxl.worksheet.views import Selection
+    src = str(tmp_path / "tpl.xlsx")
+    wb = load_workbook(TEMPLATE)
+    ws = wb["ROPA"]
+    ws.sheet_view.pane.topLeftCell = "BP3"  # like the PF template: frozen at C3, scrolled to BP
+    ws.sheet_view.selection = [Selection(pane="topRight", activeCell="C1", sqref="C1"),
+                               Selection(pane="bottomLeft", activeCell="A3", sqref="A3"),
+                               Selection(pane="bottomRight", activeCell="A16", sqref="A3:BT16")]
+    wb.save(src)
+    p = str(tmp_path / "m.xlsx")
+    for i in range(3):
+        register.commit(p, src, schema, [dict(base_row(), **{"Retention Period": f"{i + 1} years"})])
+    assert lint(p) == []
+    assert lint(register.export_draft(str(tmp_path / "d.xlsx"), p, schema, [])) == []
+
+
+def test_repair_broken_file(tmp_path, schema):
+    from openpyxl import load_workbook
+    from openpyxl.worksheet.datavalidation import DataValidation
+    from openpyxl.worksheet.views import Selection
+    p = str(tmp_path / "broken.xlsx")
+    register.commit(p, TEMPLATE, schema, [base_row()])
+    wb = load_workbook(p)
+    ws = wb["ROPA"]
+    ws.sheet_view.selection += [Selection(pane="bottomRight", activeCell="A1", sqref="A1"), Selection(pane="bottomLeft", activeCell="A1", sqref="A1")]
+    dv = DataValidation(type="list", formula1="=Lists!$A$3:$A$5")
+    dv.add("C3:C10")
+    ws.add_data_validation(dv)
+    wb.save(p)
+    assert lint(p)
+    register.repair_workbook(p, schema)
+    assert lint(p) == []
+    rows, ids = register.read_rows(p, schema)
+    assert ids == ["PF-TB-ODK-001"]

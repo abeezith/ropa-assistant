@@ -11,3 +11,6 @@ ROPA-Assistant-portable.zip
 assets/ROPA_Template*.xlsx
 *.xlsx.ropa-lock
 _ROPA_backups/
+selftest_files/
+tools/OoxmlValidate/bin/
+tools/OoxmlValidate/obj/
