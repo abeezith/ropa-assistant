@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ROPA Assistant · Piramal Foundation</title>
+<style>
+:root{--navy:#1F3864;--blue:#2E75B6;--blue-l:#e8f1fa;--bg:#f4f6fa;--card:#fff;--ink:#1d2433;--muted:#5b6475;--line:#dde3ee;
+--red:#b42318;--red-l:#fdecea;--amber:#9a5b00;--amber-l:#fff4dc;--green:#22703f;--green-l:#e6f4ea;--violet:#5b3fa8;--violet-l:#efeafb;--r:10px}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:14px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);display:flex;flex-direction:column}
+button,input,select,textarea{font:inherit;color:inherit}
+header{background:var(--navy);color:#fff;display:flex;align-items:center;gap:14px;padding:10px 18px;flex:0 0 auto}
+header .brand{font-weight:600;font-size:16px;letter-spacing:.2px}
+header .brand small{font-weight:400;opacity:.75;margin-left:6px}
+header .sp{flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:12px;background:rgba(255,255,255,.14);white-space:nowrap}
+.chip.warn{background:#f6c35a;color:#3a2600}
+.hbtn{background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:8px;padding:6px 12px;cursor:pointer}
+.hbtn:hover{background:rgba(255,255,255,.25)}
+nav{display:flex;gap:4px;padding:0 18px;background:#fff;border-bottom:1px solid var(--line);flex:0 0 auto}
+nav button{border:0;background:none;padding:12px 14px;cursor:pointer;color:var(--muted);border-bottom:3px solid transparent;font-weight:500}
+nav button.on{color:var(--navy);border-color:var(--blue)}
+nav button:disabled{opacity:.4;cursor:default}
+nav .num{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--line);font-size:11px;margin-right:6px;color:var(--ink)}
+nav button.on .num{background:var(--blue);color:#fff}
+main{flex:1;overflow:auto;padding:18px}
+.view{display:none;max-width:1280px;margin:0 auto}.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-bottom:14px}
+.card h2{font-size:15px;margin:0 0 10px;color:var(--navy)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label.f{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:600}
+input[type=text],input[type=password],input[type=number],input[type=date],select,textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:#fff}
+textarea{resize:vertical;min-height:38px}
+input:focus,select:focus,textarea:focus{outline:2px solid #b8d4f0;border-color:var(--blue)}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 14px;cursor:pointer;font-weight:500;white-space:nowrap}
+.btn:hover{border-color:var(--blue)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.primary:hover{background:#245f96}
+.btn.big{padding:10px 22px;font-size:15px}
+.btn.danger{color:var(--red)}
+.btn:disabled{opacity:.5;cursor:default}
+.link{background:none;border:0;color:var(--blue);cursor:pointer;padding:0;font-size:12px}
+.muted{color:var(--muted)}.small{font-size:12px}
+.pill{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:600;background:var(--line);color:var(--ink);white-space:nowrap}
+.pill.ai{background:var(--violet-l);color:var(--violet)}.pill.rules{background:var(--blue-l);color:var(--blue)}
+.pill.previous{background:#eef0f3;color:#44506a}.pill.default{background:#e3eefb;color:#1c4f86}.pill.user{background:var(--green-l);color:var(--green)}
+.pill.high{background:var(--green-l);color:var(--green)}.pill.medium{background:var(--amber-l);color:var(--amber)}.pill.low{background:var(--red-l);color:var(--red)}
+.pill.blocker{background:var(--red-l);color:var(--red)}.pill.warning{background:var(--amber-l);color:var(--amber)}.pill.info{background:var(--blue-l);color:var(--blue)}
+.pill.new{background:var(--green-l);color:var(--green)}.pill.update{background:var(--blue-l);color:var(--blue)}
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+table.t th{text-align:left;font-weight:600;color:var(--muted);border-bottom:1px solid var(--line);padding:7px 8px;font-size:12px;position:sticky;top:0;background:#fff}
+table.t td{border-bottom:1px solid #eef1f6;padding:7px 8px;vertical-align:top}
+.bar{height:6px;background:#e7ebf2;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue);transition:width .3s}
+.log{font:12px/1.5 Consolas,monospace;background:#0f1726;color:#cfe0f5;border-radius:8px;padding:10px;max-height:180px;overflow:auto;white-space:pre-wrap;margin-top:10px}
+.banner{border-radius:8px;padding:9px 12px;margin-bottom:10px;font-size:13px}
+.banner.info{background:var(--blue-l)}.banner.warn{background:var(--amber-l)}.banner.err{background:var(--red-l)}.banner.ok{background:var(--green-l)}
+/* review */
+.review{display:grid;grid-template-columns:290px 1fr;gap:14px;align-items:start}
+.side{position:sticky;top:0}
+.act{border:1px solid var(--line);background:#fff;border-radius:var(--r);padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.act.on{border-color:var(--blue);box-shadow:0 0 0 2px #d6e6f6}
+.act .nm{font-weight:600;font-size:13px;margin-bottom:3px}
+.act .meta{display:flex;gap:6px;align-items:center;font-size:11px;color:var(--muted);margin-bottom:6px;flex-wrap:wrap}
+.sec{background:#fff;border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px;overflow:hidden}
+.sec>summary{list-style:none;cursor:pointer;padding:10px 14px;font-weight:600;color:var(--navy);display:flex;gap:10px;align-items:center;background:#fafbfd}
+.sec>summary::-webkit-details-marker{display:none}
+.sec>summary .cnt{margin-left:auto;font-weight:400;font-size:12px;color:var(--muted)}
+.fld{display:grid;grid-template-columns:230px 1fr 150px;gap:12px;padding:10px 14px;border-top:1px solid #f0f2f6}
+.fld.hidden{display:none}
+.fld .lab{font-size:13px;font-weight:600}
+.fld .lab .req{color:var(--red)}
+.fld .lab .d{font-weight:400;color:var(--muted);font-size:11px;margin-top:2px}
+.fld .chips{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.fld.blk{background:#fff8f7}.fld.changed{background:#f5fbf6}
+.ev{font-size:12px;color:var(--muted);margin-top:5px}
+.ev .q{color:#2b3445}
+.ev .ok{color:var(--green);font-weight:700}.ev .no{color:var(--red);font-weight:700}
+.fx{font-size:12px;margin-top:4px;padding:5px 8px;border-radius:6px}
+.fx.blocker{background:var(--red-l);color:var(--red)}.fx.warning{background:var(--amber-l);color:#6d4200}.fx.info{background:var(--blue-l);color:#1c4f86}
+.guid{font-size:12px;color:#40506b;margin-top:4px}
+.prev{font-size:12px;color:#44506a;margin-top:4px}
+.filters{display:flex;gap:6px;margin:4px 0 10px;flex-wrap:wrap}
+.filters button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;cursor:pointer;font-size:12px}
+.filters button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.stat{display:flex;gap:18px;flex-wrap:wrap}.stat div{min-width:110px}.stat b{display:block;font-size:22px;color:var(--navy)}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(15,23,38,.45);display:none;align-items:center;justify-content:center;z-index:50}
+.modal.on{display:flex}
+.dlg{background:#fff;border-radius:12px;width:min(920px,94vw);max-height:90vh;display:flex;flex-direction:column;overflow:hidden}
+.dlg header{background:#fff;color:var(--ink);border-bottom:1px solid var(--line)}
+.dlg .body{padding:16px 18px;overflow:auto}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);padding:0 14px}
+.tabs button{border:0;background:none;padding:10px 12px;cursor:pointer;border-bottom:2px solid transparent;color:var(--muted)}
+.tabs button.on{border-color:var(--blue);color:var(--navy);font-weight:600}
+.tab{display:none}.tab.on{display:block}
+.toast{position:fixed;bottom:18px;right:18px;background:#0f1726;color:#fff;padding:10px 16px;border-radius:8px;opacity:0;transition:opacity .2s;z-index:60;max-width:460px}
+.toast.on{opacity:.95}
+pre.doc{white-space:pre-wrap;font:12px/1.5 Consolas,monospace;max-height:60vh;overflow:auto;background:#f7f8fb;padding:10px;border-radius:8px}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">ROPA Assistant <small>Piramal Foundation · DPDP</small></div>
+  <div class="sp"></div>
+  <span class="chip" id="hdrProvider">AI: …</span>
+  <span class="chip" id="hdrMaster">Register: …</span>
+  <button class="hbtn" onclick="openSettings()">Settings</button>
+</header>
+<nav id="nav">
+  <button data-v="project" class="on"><span class="num">1</span>Project</button>
+  <button data-v="docs" disabled><span class="num">2</span>Documents &amp; analysis</button>
+  <button data-v="review" disabled><span class="num">3</span>Review &amp; correct</button>
+  <button data-v="fill" disabled><span class="num">4</span>Fill register</button>
+  <button data-v="register"><span class="num">≡</span>Register overview</button>
+</nav>
+<main>
+<!-- 1. PROJECT -->
+<section class="view on" id="v-project">
+  <div id="setupCard"></div>
+  <div class="card">
+    <h2>Project folder</h2>
+    <p class="muted small" style="margin-top:-4px">Attach the folder with this project's documents: proposals, SOPs, consent forms, ODK forms, MoUs, vendor emails, data dictionaries. Sub-folders are included.</p>
+    <div class="row"><input type="text" id="folder" placeholder="C:\Users\...\Projects\TBMJA" style="flex:1;min-width:300px">
+      <button class="btn" onclick="browseFolder()">Browse…</button><button class="btn primary" onclick="openProject()">Open</button></div>
+    <div id="recent" class="small" style="margin-top:8px"></div>
+  </div>
+  <div class="card" id="projCard" style="display:none">
+    <h2>About this project</h2>
+    <div id="resumeBanner"></div>
+    <div class="grid2">
+      <div><label class="f">Project name</label><input type="text" id="pName"></div>
+      <div><label class="f">State(s) / geography</label><input type="text" id="pStates" placeholder="Filled from documents if left blank"></div>
+      <div><label class="f">Programme</label><select id="pProg"></select></div>
+      <div><label class="f">Department / function</label><select id="pDept"></select></div>
+    </div>
+    <div style="margin-top:10px"><label class="f">Notes for the assistant (optional)</label>
+      <textarea id="pNotes" placeholder="e.g. 'Field data goes to Nikshay; the ASHA incentive part is run by Finance'"></textarea></div>
+    <div class="row" style="margin-top:12px"><button class="btn primary big" onclick="startScan()">Scan documents →</button></div>
+  </div>
+</section>
+
+<!-- 2. DOCS -->
+<section class="view" id="v-docs">
+  <div class="card">
+    <h2>Documents found</h2>
+    <div id="scanProg"></div>
+    <div class="banner info small">Spreadsheets and CSVs that look like lists of people are read for <b>column names and row counts only</b>; their values are never read or sent anywhere. Untick a file to leave it out.</div>
+    <div style="max-height:46vh;overflow:auto"><table class="t" id="docTable"></table></div>
+  </div>
+  <div class="card">
+    <h2>Analyse</h2>
+    <div id="anProv" class="small" style="margin-bottom:10px"></div>
+    <div class="row">
+      <button class="btn primary big" id="btnAnalyse" onclick="startAnalyse(false)">Analyse with AI</button>
+      <button class="btn" onclick="startAnalyse(true)">Rules only (no AI)</button>
+      <button class="btn danger" id="btnCancel" style="display:none" onclick="cancelJob()">Cancel</button>
+    </div>
+    <div id="anProg"></div>
+  </div>
+</section>
+
+<!-- 3. REVIEW -->
+<section class="view" id="v-review">
+  <div id="projSummary"></div>
+  <div class="review">
+    <div class="side">
+      <div id="actList"></div>
+      <button class="btn" style="width:100%" onclick="addActivity()">+ Add activity</button>
+      <div class="card small" style="margin-top:12px">
+        <b>Colour key</b><div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px">
+        <span class="pill ai">AI</span><span class="pill rules">Rules</span><span class="pill previous">Last quarter</span><span class="pill default">Org default</span><span class="pill user">You</span></div>
+        <div style="margin-top:6px;display:flex;gap:4px"><span class="pill high">high</span><span class="pill medium">medium</span><span class="pill low">low</span></div>
+      </div>
+    </div>
+    <div id="actMain"></div>
+  </div>
+</section>
+
+<!-- 4. FILL -->
+<section class="view" id="v-fill">
+  <div class="card">
+    <h2>Master register</h2>
+    <div id="masterInfo"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" onclick="chooseMaster()">Choose existing register…</button>
+      <button class="btn" onclick="createMaster()">Create new register…</button>
+      <button class="btn" onclick="openMaster()">Open in Excel</button>
+      <button class="btn" onclick="openBackups()">Open backups folder</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>What will be written</h2>
+    <div id="plan"></div>
+  </div>
+  <div class="card">
+    <h2>Fill</h2>
+    <div id="fillBlockers"></div>
+    <div class="row"><button class="btn primary big" id="btnFill" onclick="doFill()">Fill master register</button>
+      <span class="muted small">A timestamped backup is saved first. Rows are matched by Activity ID; a Change Log entry is added per activity.</span></div>
+    <div id="fillResult" style="margin-top:12px"></div>
+  </div>
+  <div class="card">
+    <h2>Prefer to review in Excel?</h2>
+    <p class="small muted" style="margin-top:-4px">Export a draft with colour-coded cells and evidence in cell comments, correct it in Excel, then import it back. The tool re-checks everything before filling.</p>
+    <div class="row"><button class="btn" onclick="exportDraft()">Export draft for Excel review</button><button class="btn" onclick="importDraft()">Import corrected draft</button></div>
+    <div id="draftResult" class="small" style="margin-top:8px"></div>
+  </div>
+</section>
+
+<!-- REGISTER -->
+<section class="view" id="v-register">
+  <div class="card"><h2>Register overview</h2><div id="regStats" class="stat"></div></div>
+  <div class="card"><div style="max-height:62vh;overflow:auto"><table class="t" id="regTable"></table></div></div>
+</section>
+</main>
+
+<!-- SETTINGS -->
+<div class="modal" id="settings">
+  <div class="dlg">
+    <header><b>Settings</b><span class="sp" style="flex:1"></span><button class="btn" onclick="closeSettings()">Close</button></header>
+    <div class="tabs" id="stabs">
+      <button data-t="ai" class="on">AI provider</button><button data-t="reg">Register &amp; template</button>
+      <button data-t="me">About me</button><button data-t="org">Org defaults (DPO)</button><button data-t="priv">Privacy</button>
+    </div>
+    <div class="body">
+      <div class="tab on" id="t-ai">
+        <div class="grid2">
+          <div><label class="f">Provider</label><select id="sProvider" onchange="renderProviderBox()"></select></div>
+          <div><label class="f">Model</label><div class="row" style="flex-wrap:nowrap"><input type="text" id="sModel" list="modelList"><datalist id="modelList"></datalist><button class="btn" onclick="listModels()">List</button></div></div>
+        </div>
+        <div id="provBox" style="margin-top:10px"></div>
+        <div class="grid2" style="margin-top:10px">
+          <div><label class="f">Fallback providers (tried top to bottom, only after retries fail)</label><div id="fbList" class="small"></div></div>
+          <div><label class="f">Context budget per AI call (characters)</label>
+            <div class="row" style="flex-wrap:nowrap"><input type="number" id="sBudgetCloud" title="cloud"><input type="number" id="sBudgetLocal" title="local"></div>
+            <div class="small muted">Cloud · Local (Ollama). Larger = more evidence per call, slower/costlier.</div></div>
+        </div>
+        <label class="small" style="display:block;margin-top:8px"><input type="checkbox" id="sXB"> Allow fallback to a provider outside India when the primary is local/India-hosted</label>
+        <div class="row" style="margin-top:12px"><button class="btn primary" onclick="saveAI()">Save</button><button class="btn" onclick="testProvider()">Test connection</button><span id="testRes" class="small"></span></div>
+      </div>
+      <div class="tab" id="t-reg">
+        <label class="f">Master register (shared folder recommended, e.g. a SharePoint/OneDrive-synced or network folder)</label>
+        <div class="row" style="flex-wrap:nowrap"><input type="text" id="sMaster"><button class="btn" onclick="chooseMaster(true)">Browse…</button></div>
+        <label class="f" style="margin-top:10px">ROPA template (your organisation's .xlsx; leave blank to use ROPA_Template*.xlsx found next to the register)</label>
+        <div class="row" style="flex-wrap:nowrap"><input type="text" id="sTemplate"><button class="btn" onclick="pickTemplate()">Browse…</button></div>
+        <div class="small muted" id="tplInfo"></div>
+        <div class="grid2" style="margin-top:10px">
+          <div><label><input type="checkbox" id="sOCR"> Read scanned PDFs and photos (OCR, offline)</label></div>
+          <div><label class="f">Max file size (MB)</label><input type="number" id="sMaxMb"></div>
+        </div>
+        <div class="row" style="margin-top:12px"><button class="btn primary" onclick="saveReg()">Save</button></div>
+      </div>
+      <div class="tab" id="t-me">
+        <div class="grid2">
+          <div><label class="f">Owner name</label><input type="text" id="sOwner"></div>
+          <div><label class="f">Owner role</label><input type="text" id="sRole"></div>
+          <div><label class="f">Owner email</label><input type="text" id="sEmail"></div>
+        </div>
+        <p class="small muted">Used for the Owner columns of new activities and the Change Log.</p>
+        <button class="btn primary" onclick="saveMe()">Save</button>
+      </div>
+      <div class="tab" id="t-org">
+        <p class="small muted" style="margin-top:0">These values pre-fill every row when documents say nothing more specific. They are stored in <b id="orgPath"></b> so one copy serves everybody using that register. Values in &lt;angle brackets&gt; are placeholders and are never written.</p>
+        <table class="t" id="orgTable"></table>
+        <div class="grid2" style="margin-top:10px">
+          <div><label class="f">Activity ID pattern</label><input type="text" id="orgPattern"></div>
+          <div><label class="f">Review cadence (months)</label><input type="number" id="orgCad"></div>
+        </div>
+        <div class="row" style="margin-top:12px"><button class="btn primary" onclick="saveOrg()">Save org defaults</button></div>
+      </div>
+      <div class="tab" id="t-priv">
+        <div id="privInfo" class="small"></div>
+        <label style="display:block;margin-top:8px"><input type="checkbox" id="sMask"> Mask identifiers for local (Ollama) runs too (always on for cloud providers)</label>
+        <label style="display:block;margin-top:4px"><input type="checkbox" id="sLogOut"> Keep a local log of what was sent to AI providers (kept 30 days)</label>
+        <div class="row" style="margin-top:12px"><button class="btn primary" onclick="savePriv()">Save</button><button class="btn" onclick="api('open_path', STATE.app_dir + (STATE.platform==='win32'?'\\outbound':'/outbound'))">Open outbound log folder</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal" id="docModal"><div class="dlg"><header><b id="docTitle"></b><span style="flex:1"></span><button class="btn" onclick="closeModal('docModal')">Close</button></header><div class="body"><pre class="doc" id="docText"></pre></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+let STATE = null, SESSION = null, CUR = null, JOB = null, FILTER = 'all', FOLDER = '', PROJECT = null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ---------- bridge (pywebview or local HTTP)
+let bridgeReady = null;
+function waitBridge(){
+  if (bridgeReady) return bridgeReady;
+  bridgeReady = new Promise(res => {
+    if (window.pywebview && window.pywebview.api) return res('pywebview');
+    let done = false;
+    window.addEventListener('pywebviewready', () => { if (!done) { done = true; res('pywebview'); } });
+    setTimeout(() => { if (!done) { done = true; res(window.pywebview && window.pywebview.api ? 'pywebview' : 'http'); } }, 700);
+  });
+  return bridgeReady;
+}
+async function api(method, ...args){
+  const mode = await waitBridge();
+  if (mode === 'pywebview') return await window.pywebview.api[method](...args);
+  const r = await fetch('/api/' + method, {method:'POST', headers:{'Content-Type':'application/json','X-ROPA-Token': window.ROPA_TOKEN || ''}, body: JSON.stringify(args)});
+  const j = await r.json();
+  if (j && j.__error) throw new Error(j.__error);
+  return j;
+}
+function toast(msg, ms=3200){ const t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'), ms); }
+function closeModal(id){ $('#'+id).classList.remove('on'); }
+
+// ---------- navigation
+document.querySelectorAll('#nav button').forEach(b => b.onclick = () => show(b.dataset.v));
+function show(v){
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + v));
+  $('main').scrollTop = 0;
+  if (v === 'fill') renderFill();
+  if (v === 'register') renderRegister();
+}
+function enable(v, on=true){ const b=document.querySelector(`#nav button[data-v="${v}"]`); if (b) b.disabled = !on; }
+
+// ---------- boot
+async function boot(){
+  STATE = await api('get_state');
+  renderHeader();
+  renderSetup();
+  fillSelect($('#pProg'), ['', ...(LISTS().programme||[])]);
+  fillSelect($('#pDept'), ['', ...(LISTS().dept||[])]);
+  const rec = STATE.settings.recent_folders || [];
+  $('#recent').innerHTML = rec.length ? 'Recent: ' + rec.map((f,i)=>`<button class="link" data-i="${i}">${esc(f)}</button>`).join(' · ') : '';
+  $('#recent').querySelectorAll('button').forEach(b => b.onclick = () => { $('#folder').value = rec[+b.dataset.i]; openProject(); });
+  if (!STATE.settings.master_path) setTimeout(()=>toast('Tip: set the shared master register in Settings → Register & template'), 800);
+}
+function LISTS(){ return (STATE && STATE.schema && STATE.schema.lists) || {}; }
+function renderSetup(){
+  const el = $('#setupCard');
+  if (STATE.schema){ el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="card"><h2>First-time setup</h2>
+    <div class="banner warn">${esc(STATE.schema_error || "This app does not include your organisation's ROPA template. Point it to the template (or to an existing master register) once.")}</div>
+    <div class="row"><button class="btn primary" id="setTpl">Choose ROPA template…</button><button class="btn" id="setMaster">Choose existing master register…</button></div>
+    <p class="small muted">Tip for the DPO: save the template as <b>ROPA_Template*.xlsx</b> in the same shared folder as the master register and every user picks it up automatically.</p></div>`;
+  $('#setTpl').onclick = async () => { const r = await api('choose_template'); STATE = await api('get_state'); renderSetup(); renderHeader(); refreshLists(); if (r.message) toast(r.message, 6000); };
+  $('#setMaster').onclick = async () => { await api('choose_master'); STATE = await api('get_state'); renderSetup(); renderHeader(); refreshLists(); };
+}
+function refreshLists(){ fillSelect($('#pProg'), ['', ...(LISTS().programme||[])], $('#pProg').value); fillSelect($('#pDept'), ['', ...(LISTS().dept||[])], $('#pDept').value); }
+function fillSelect(sel, vals, cur){ sel.innerHTML = vals.map(v => `<option ${v===cur?'selected':''}>${esc(v)}</option>`).join(''); }
+function provLabel(){
+  const p = STATE.settings.provider, P = STATE.providers[p] || {};
+  const model = (STATE.settings.models||{})[p] || P.default_model || '';
+  const where = {outside_india:'outside India', india:'India-hosted', local:'on this laptop', declared:'custom'}[P.residency] || '';
+  return {p, P, model, where};
+}
+function renderHeader(){
+  const {p, P, model, where} = provLabel();
+  const hp = $('#hdrProvider');
+  hp.textContent = p === 'none' ? 'AI: off (rules only)' : `AI: ${P.label}${model?' · '+model:''} · ${where}`;
+  hp.classList.toggle('warn', !!(P.needs_key && !P.key_set));
+  if (P.needs_key && !P.key_set) hp.textContent += ' · no key';
+  const m = STATE.master;
+  $('#hdrMaster').textContent = m.path ? `Register: ${m.path.split(/[\\/]/).pop()} · ${m.rows} rows${m.overdue?` · ${m.overdue} overdue`:''}` : 'Register: not set';
+  $('#hdrMaster').classList.toggle('warn', !m.path);
+  $('#anProv').innerHTML = p === 'none' ? 'AI is off; only built-in rules will run.' :
+    `Using <b>${esc(P.label)}</b>${model?' · '+esc(model):''} (${esc(where)}). ` + (P.residency==='local' ? 'Documents never leave this laptop.' :
+    'Names, phone numbers, Aadhaar, ABHA, PAN, bank, GPS and similar identifiers are masked on this laptop before anything is sent.');
+}
+
+// ---------- project
+async function browseFolder(){ const p = await api('pick_folder'); if (p){ $('#folder').value = p; openProject(); } }
+async function openProject(){
+  FOLDER = $('#folder').value.trim();
+  if (!FOLDER) return toast('Choose a folder first');
+  const r = await api('open_project', FOLDER);
+  if (!r.ok) return toast(r.message);
+  PROJECT = r.project;
+  $('#projCard').style.display = '';
+  $('#pName').value = PROJECT.name || '';
+  $('#pStates').value = PROJECT.states || '';
+  $('#pNotes').value = PROJECT.notes || '';
+  fillSelect($('#pProg'), ['', ...(LISTS().programme||[])], PROJECT.programme || '');
+  fillSelect($('#pDept'), ['', ...(LISTS().dept||[])], PROJECT.department || '');
+  $('#resumeBanner').innerHTML = r.previous_session ? `<div class="banner info">This folder was analysed on ${esc(r.previous_when.replace('T',' '))}. <button class="link" onclick="resume()">Resume that review</button> or scan again for this quarter.</div>` : '';
+  STATE = await api('get_state');
+}
+function readProject(){
+  return Object.assign(PROJECT || {}, {folder: FOLDER, name: $('#pName').value.trim(), states: $('#pStates').value.trim(),
+    programme: $('#pProg').value, department: $('#pDept').value, notes: $('#pNotes').value.trim()});
+}
+async function resume(){
+  SESSION = await api('resume_session', FOLDER);
+  enable('review'); enable('fill'); CUR = SESSION.card_key || (SESSION.activities[0]||{}).key;
+  renderReview(); show('review');
+}
+
+// ---------- jobs
+async function runJob(id, el, onDone){
+  JOB = id; let since = 0; const lines = [];
+  el.innerHTML = `<div class="bar" style="margin-top:10px"><i style="width:2%"></i></div><div class="log"></div>`;
+  const bar = el.querySelector('.bar i'), log = el.querySelector('.log');
+  while (true){
+    const s = await api('job_status', id, since);
+    since = s.log_len; lines.push(...s.log);
+    bar.style.width = Math.max(2, s.progress*100) + '%';
+    log.textContent = lines.join('\n'); log.scrollTop = 1e9;
+    if (s.done){ JOB = null; onDone(s); return; }
+    await new Promise(r => setTimeout(r, 400));
+  }
+}
+function cancelJob(){ if (JOB) api('cancel_job', JOB); }
+
+async function startScan(){
+  if (!STATE.schema) return toast('Choose the ROPA template first (First-time setup).', 5000);
+  readProject();
+  enable('docs'); show('docs');
+  $('#docTable').innerHTML = '';
+  await runJob(await api('start_scan', FOLDER), $('#scanProg'), s => {
+    if (s.error) return toast('Scan failed: ' + s.error, 6000);
+    renderDocs(s.result.docs);
+  });
+}
+function renderDocs(docs){
+  const kinds = {document:'Document', presentation:'Slides', email:'Email', xlsform:'ODK XLSForm', dhis2:'DHIS2 metadata', dataset:'Dataset (headers only)', sheet:'Spreadsheet', image:'Image'};
+  const rows = docs.map(d => {
+    const st = {ok:'<span class="pill high">read</span>', ocr:'<span class="pill medium">OCR</span>', partial:'<span class="pill low">little text</span>', failed:'<span class="pill blocker">failed</span>', skipped:'<span class="pill">skipped</span>'}[d.status] || esc(d.status);
+    const extra = d.meta.rows ? `${d.meta.rows} rows` : d.meta.questions ? `${d.meta.questions} questions` : d.meta.pages ? `${d.meta.pages} page${d.meta.pages>1?'s':''}` : `${Math.round(d.chars/100)/10}k chars`;
+    return `<tr><td><input type="checkbox" ${d.include?'checked':''} ${d.status==='skipped'||d.status==='failed'?'disabled':''} data-id="${esc(d.id)}"></td>
+      <td>${esc(d.rel)}</td><td>${esc(kinds[d.kind]||d.kind)}</td><td>${st}</td><td>${esc(extra)}</td>
+      <td class="small muted">${esc(d.note||'')}${d.meta.personal_columns&&d.meta.personal_columns.length?` <span class="pill warning">personal data columns</span>`:''}</td>
+      <td>${d.segments?`<button class="link" data-view="${esc(d.id)}">view text</button>`:''}</td></tr>`;
+  }).join('');
+  $('#docTable').innerHTML = `<tr><th></th><th>File</th><th>Type</th><th>Status</th><th>Size</th><th>Notes</th><th></th></tr>` + rows;
+  $('#docTable').querySelectorAll('input[type=checkbox]').forEach(c => c.onchange = () => api('set_doc_include', c.dataset.id, c.checked));
+  $('#docTable').querySelectorAll('[data-view]').forEach(b => b.onclick = async () => {
+    const r = await api('get_doc_text', b.dataset.view); $('#docTitle').textContent = b.closest('tr').children[1].textContent;
+    $('#docText').textContent = r.text; $('#docModal').classList.add('on'); });
+  renderHeader();
+}
+async function startAnalyse(rulesOnly){
+  const proj = readProject();
+  let prov = STATE.settings.provider;
+  if (rulesOnly && prov !== 'none'){ await api('save_settings', {provider:'none'}); }
+  $('#btnCancel').style.display = '';
+  $('#btnAnalyse').disabled = true;
+  const id = await api('start_analyze', proj);
+  await runJob(id, $('#anProg'), async s => {
+    $('#btnCancel').style.display = 'none'; $('#btnAnalyse').disabled = false;
+    if (rulesOnly && prov !== 'none'){ STATE = await api('save_settings', {provider: prov}); }
+    if (s.error) return toast('Analysis stopped: ' + s.error, 8000);
+    SESSION = await api('get_session');
+    CUR = SESSION.card_key || (SESSION.activities[0]||{}).key;
+    enable('review'); enable('fill');
+    renderReview(); show('review');
+  });
+}
+
+// ---------- review
+const SRC = {ai:'AI', rules:'Rules', previous:'Last quarter', default:'Org default', user:'You', project:'Project', settings:'Settings', auto:'Auto', tool:'Auto'};
+function actOf(key){ return SESSION.activities.find(a => a.key === key); }
+function renderReview(){
+  const pf = SESSION.project_findings || [];
+  const masked = SESSION.masked_counts || {};
+  const mk = Object.keys(masked).length ? ` · masked before sending: ${Object.entries(masked).map(([k,v])=>`${esc(k)} ${v}`).join(', ')}` : '';
+  $('#projSummary').innerHTML = `<div class="card"><div class="row" style="justify-content:space-between"><div><b>${esc(SESSION.project.name)}</b> <span class="muted small">· ${esc(SESSION.provider)} · ${SESSION.doc_count} documents${mk}</span></div></div>
+    ${SESSION.summary?`<div class="small" style="margin-top:6px">${esc(SESSION.summary)}</div>`:''}
+    ${pf.map(x=>`<div class="fx ${esc(x.severity)}" style="margin-top:6px"><b>${esc(x.field)}:</b> ${esc(x.message)} <span class="muted">(${esc(x.ref)})</span></div>`).join('')}
+    ${(SESSION.errors||[]).map(e=>`<div class="fx warning" style="margin-top:6px">${esc(e)}</div>`).join('')}</div>`;
+  renderActList(); renderAct();
+}
+function renderActList(){
+  $('#actList').innerHTML = SESSION.activities.map(a => {
+    const f = a.fields;
+    return `<div class="act ${a.key===CUR?'on':''}" data-k="${esc(a.key)}"><div class="nm">${esc(f['Activity Name'].value || a.name)}</div>
+      <div class="meta"><span>${esc(f['Activity ID'].value)}</span><span class="pill ${a.status}">${a.status==='new'?'new':'update'}</span>
+      ${a.blockers?`<span class="pill blocker">${a.blockers} blocker${a.blockers>1?'s':''}</span>`:''}${a.warnings?`<span class="pill warning">${a.warnings} warn</span>`:''}
+      ${SESSION.card_key===a.key?'<span class="pill info">card</span>':''}</div>
+      <div class="bar"><i style="width:${a.completeness}%"></i></div><div class="small muted" style="margin-top:3px">${a.completeness}% complete</div></div>`;
+  }).join('');
+  $('#actList').querySelectorAll('.act').forEach(el => el.onclick = () => { CUR = el.dataset.k; renderActList(); renderAct(); });
+}
+function fieldInput(fd, v){
+  const val = v.value == null ? '' : String(v.value);
+  const id = 'in_' + fd.idx;
+  if (fd.kind === 'dropdown'){
+    const opts = ['', ...fd.allowed]; const extra = val && !fd.allowed.includes(val) ? [val] : [];
+    return `<select id="${id}" data-h="${esc(fd.header)}">${[...opts, ...extra].map(o=>`<option ${o===val?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+  }
+  if (fd.kind === 'date') return `<input type="date" id="${id}" data-h="${esc(fd.header)}" value="${esc(/^\d{4}-\d{2}-\d{2}$/.test(val)?val:'')}">${val && !/^\d{4}-\d{2}-\d{2}$/.test(val)?`<div class="small muted">Found: ${esc(val)}</div>`:''}`;
+  if (fd.kind === 'int') return `<input type="number" id="${id}" data-h="${esc(fd.header)}" value="${esc(val)}">`;
+  const rows = Math.min(6, Math.max(1, Math.ceil(val.length / 70)));
+  return `<textarea rows="${rows}" id="${id}" data-h="${esc(fd.header)}">${esc(val)}</textarea>`;
+}
+function fieldBody(fd, v, fx){
+  const ev = (v.evidence||[]).slice(0,3).map(e => `<div class="ev">${e.verified===true?'<span class="ok" title="Quote found in document">✓</span> ':e.verified===false?'<span class="no" title="Quote not found in document">?</span> ':''}<b>${esc(e.doc)}</b> · ${esc(e.loc)} — <span class="q">“${esc(e.quote)}”</span></div>`).join('');
+  const alts = (v.alternatives||[]).map((a,i) => `<div class="ev">Other suggestion (${esc(SRC[a.source]||a.source)}): <span class="q">${esc(a.value)}</span> <button class="link" data-alt="${i}">use this</button></div>`).join('');
+  const prev = v.prev != null && String(v.prev) !== String(v.value) ? `<div class="prev">Last quarter: <b>${esc(v.prev)}</b> <button class="link" data-prev="1">restore</button></div>` : '';
+  const notes = (v.note?`<div class="guid">${esc(v.note)}</div>`:'') + (v.guidance?`<div class="guid">💡 ${esc(v.guidance)}</div>`:'');
+  const fxs = fx.map(x => `<div class="fx ${esc(x.severity)}">${esc(x.message)} <span class="muted">${x.ref?'('+esc(x.ref)+')':''}</span>${x.fix?` <button class="link" data-fix="${esc(x.fix)}">set “${esc(x.fix)}”</button>`:''}</div>`).join('');
+  return fxs + ev + prev + alts + notes;
+}
+function renderAct(){
+  const a = actOf(CUR);
+  if (!a){ $('#actMain').innerHTML = '<div class="empty">No activities. Add one.</div>'; return; }
+  const byField = {}; (a.findings||[]).forEach(x => (byField[x.field] = byField[x.field] || []).push(x));
+  const sc = STATE.schema;
+  let html = `<div class="card"><div class="row" style="justify-content:space-between"><div><div style="font-size:16px;font-weight:600;color:var(--navy)">${esc(a.fields['Activity Name'].value)}</div>
+     <div class="small muted">${esc(a.fields['Activity ID'].value)} · ${a.status==='new'?'new activity':'updates existing row '+esc(a.existing_id)} ${a.description?'· '+esc(a.description):''}</div></div>
+     <div class="row"><label class="small"><input type="radio" name="card" ${SESSION.card_key===a.key?'checked':''} onchange="setCard('${esc(a.key)}')"> Show on Activity Card</label>
+     <button class="btn danger" onclick="delActivity('${esc(a.key)}')">Remove</button></div></div>
+     <div class="stat" style="margin-top:10px"><div><b>${a.completeness}%</b><span class="small muted">complete</span></div><div><b style="color:var(--red)">${a.blockers}</b><span class="small muted">blockers</span></div><div><b style="color:var(--amber)">${a.warnings}</b><span class="small muted">warnings</span></div></div></div>
+     <div class="filters">${[['all','All fields'],['attn','Needs attention'],['changed','Changed since last quarter'],['ai','AI / rules filled'],['empty','Empty']].map(([k,l])=>`<button data-f="${k}" class="${FILTER===k?'on':''}">${l}</button>`).join('')}</div>`;
+  for (const g of sc.groups){
+    const fds = sc.fields.filter(f => f.group === g.title);
+    const attn = fds.filter(f => (byField[f.header]||[]).some(x=>x.severity!=='info')).length;
+    html += `<details class="sec" open><summary>${esc(g.title)}<span class="cnt">${fds.filter(f=>(a.fields[f.header]||{}).value).length}/${fds.length} filled${attn?` · <span style="color:var(--red)">${attn} need attention</span>`:''}</span></summary>`;
+    for (const fd of fds){
+      const v = a.fields[fd.header] || {value:''}; const fx = byField[fd.header] || [];
+      const blk = fx.some(x=>x.severity==='blocker'); const changed = v.prev!=null && String(v.prev)!==String(v.value) && !fd.auto;
+      html += `<div class="fld ${blk?'blk':''} ${changed?'changed':''}" data-h="${esc(fd.header)}" data-attn="${fx.some(x=>x.severity!=='info')||(!v.value&&fd.mandatory)||v.confidence==='low'?1:0}" data-changed="${changed?1:0}" data-src="${esc(v.source||'')}" data-empty="${v.value?0:1}">
+        <div class="lab">${esc(fd.header)}${fd.mandatory?' <span class="req">*</span>':''}<div class="d">${esc(fd.hint || fd.desc || '')}</div></div>
+        <div>${fieldInput(fd, v)}<div class="fb">${fieldBody(fd, v, fx)}</div></div>
+        <div class="chips">${v.source?`<span class="pill ${esc(v.source)}">${esc(SRC[v.source]||v.source)}</span>`:''}${v.confidence&&!['user','auto','tool','settings','project'].includes(v.source)?`<span class="pill ${esc(v.confidence)}">${esc(v.confidence)}</span>`:''}${changed?'<span class="pill update">changed</span>':''}</div></div>`;
+    }
+    html += `</details>`;
+  }
+  $('#actMain').innerHTML = html;
+  $('#actMain').querySelectorAll('.filters button').forEach(b => b.onclick = () => { FILTER = b.dataset.f; renderAct(); });
+  applyFilter();
+  $('#actMain').querySelectorAll('[data-h] select, [data-h] input, [data-h] textarea').forEach(el => el.onchange = () => saveField(el.dataset.h, el.value));
+  $('#actMain').querySelectorAll('.fld').forEach(row => {
+    const h = row.dataset.h, v = a.fields[h] || {};
+    row.querySelectorAll('[data-fix]').forEach(b => b.onclick = () => saveField(h, b.dataset.fix, true));
+    row.querySelectorAll('[data-alt]').forEach(b => b.onclick = () => saveField(h, v.alternatives[+b.dataset.alt].value, true));
+    row.querySelectorAll('[data-prev]').forEach(b => b.onclick = () => saveField(h, v.prev, true));
+  });
+}
+function applyFilter(){
+  document.querySelectorAll('#actMain .fld').forEach(r => {
+    let show = true;
+    if (FILTER==='attn') show = r.dataset.attn==='1';
+    if (FILTER==='changed') show = r.dataset.changed==='1';
+    if (FILTER==='ai') show = ['ai','rules'].includes(r.dataset.src);
+    if (FILTER==='empty') show = r.dataset.empty==='1';
+    r.classList.toggle('hidden', !show);
+  });
+}
+async function saveField(h, value, rerender){
+  const y = $('main').scrollTop;
+  const a = await api('update_field', CUR, h, value);
+  // other activities' duplicate-ID checks may change too, so refresh the session
+  SESSION = await api('get_session');
+  renderActList();
+  renderAct(); $('main').scrollTop = y;
+}
+async function setCard(k){ await api('set_card_activity', k); SESSION.card_key = k; renderActList(); }
+async function delActivity(k){
+  if (!confirm('Remove this activity from this review? (It is not deleted from the register.)')) return;
+  await api('delete_activity', k); SESSION = await api('get_session'); CUR = (SESSION.activities[0]||{}).key; renderReview();
+}
+async function addActivity(){
+  const n = prompt('Name of the new processing activity'); if (!n) return;
+  const a = await api('add_activity', n); SESSION = await api('get_session'); CUR = a.key; renderReview();
+}
+
+// ---------- fill
+async function renderFill(){
+  STATE = await api('get_state'); renderHeader();
+  const m = STATE.master;
+  $('#masterInfo').innerHTML = m.path ? `<div><b>${esc(m.path)}</b></div><div class="small muted">${m.exists?`${m.rows} activities in register${m.overdue?` · <span style="color:var(--red)">${m.overdue} overdue reviews</span>`:''}`:'File will be created from the template on first fill.'}</div>`
+    : '<div class="banner warn">No master register chosen yet.</div>';
+  if (!SESSION){ $('#plan').innerHTML = '<div class="muted">Analyse a project first.</div>'; return; }
+  const p = await api('preview_commit');
+  if (!p.ok){ $('#plan').innerHTML = `<div class="banner warn">${esc(p.message)}</div>`; return; }
+  $('#plan').innerHTML = `<table class="t"><tr><th>Activity ID</th><th>Activity</th><th>Action</th><th>Changed fields</th></tr>` + p.plan.map(x =>
+    `<tr><td>${esc(x.id)}</td><td>${esc(x.name)}</td><td><span class="pill ${x.action==='add'?'new':x.action==='update'?'update':''}">${esc(x.action)}</span></td>
+     <td class="small">${x.changes.map(c=>`<div><b>${esc(c.field)}</b>: <span class="muted">${esc(c.old||'∅')}</span> → ${esc(c.new||'∅')}</div>`).join('')}</td></tr>`).join('') + '</table>';
+  $('#fillBlockers').innerHTML = p.blockers.length ? `<div class="banner err"><b>${p.blockers.length} blocker(s) remain.</b> ${p.blockers.slice(0,6).map(b=>`<div class="small">${esc(b.id)} · ${esc(b.field)}: ${esc(b.message)}</div>`).join('')}
+     <label class="small" style="display:block;margin-top:6px"><input type="checkbox" id="allowBlk"> Fill anyway — affected rows stay <b>Draft</b> and the blockers go to “Open Mitigation Actions”.</label></div>` : '<div class="banner ok">No blockers. Ready to fill.</div>';
+}
+async function doFill(){
+  const allow = $('#allowBlk') ? $('#allowBlk').checked : false;
+  $('#btnFill').disabled = true;
+  try {
+    const r = await api('commit', allow);
+    if (!r.ok){ $('#fillResult').innerHTML = `<div class="banner ${r.busy?'warn':'err'}">${esc(r.message)}</div>`; return; }
+    $('#fillResult').innerHTML = `<div class="banner ok"><b>Register updated.</b> ${r.results.map(x=>`<div class="small">${esc(x.id)}: ${esc(x.action)}${x.changes&&x.changes.length?` (${x.changes.length} fields)`:''}</div>`).join('')}
+      <div class="small muted" style="margin-top:6px">${r.backup?'Backup: '+esc(r.backup):'New register created.'}</div>
+      <div class="row" style="margin-top:8px"><button class="btn" onclick="openMaster()">Open in Excel</button></div></div>`;
+    SESSION = await api('get_session'); renderReview(); renderFill();
+  } finally { $('#btnFill').disabled = false; }
+}
+async function chooseMaster(fromSettings){ const r = await api('choose_master'); if (r.ok){ STATE = await api('get_state'); if (fromSettings) $('#sMaster').value = r.path; renderHeader(); renderSetup(); refreshLists(); renderFill(); } }
+async function createMaster(){ const r = await api('create_master'); if (r.ok){ toast(r.created?'Register created from template':'Using existing file'); renderFill(); } else if (r.message !== 'Cancelled') toast(r.message, 6000); }
+function openMaster(){ if (STATE.master.path) api('open_path', STATE.master.path); }
+function openBackups(){ if (STATE.master.path){ const d = STATE.master.path.replace(/[\\/][^\\/]+$/, ''); api('open_path', d + (STATE.platform==='win32'?'\\':'/') + '_ROPA_backups'); } }
+async function exportDraft(){
+  const r = await api('export_draft');
+  $('#draftResult').innerHTML = r.ok ? `Saved <b>${esc(r.path)}</b> <button class="link" id="openDraft">open</button>` : esc(r.message);
+  if (r.ok) $('#openDraft').onclick = () => api('open_path', r.path);
+}
+async function importDraft(){ const r = await api('import_draft'); if (r.ok){ SESSION = await api('get_session'); renderReview(); renderFill(); $('#draftResult').textContent = `Imported: ${r.changed} value(s) changed, ${r.added} activity(ies) added. Re-checked.`; } else $('#draftResult').textContent = r.message; }
+
+// ---------- register overview
+async function renderRegister(){
+  const r = await api('register_rows'); const today = new Date().toISOString().slice(0,10);
+  const st = {}; r.rows.forEach(x => st[x.status||'—'] = (st[x.status||'—']||0)+1);
+  const overdue = r.rows.filter(x => x.next && x.next < today).length;
+  $('#regStats').innerHTML = `<div><b>${r.rows.length}</b><span class="small muted">activities</span></div><div><b style="color:var(--red)">${overdue}</b><span class="small muted">reviews overdue</span></div>` +
+    Object.entries(st).map(([k,v])=>`<div><b>${v}</b><span class="small muted">${esc(k)}</span></div>`).join('');
+  $('#regTable').innerHTML = `<tr><th>Activity ID</th><th>Activity</th><th>Programme</th><th>Owner</th><th>Status</th><th>Risk</th><th>Next review</th></tr>` +
+    (r.rows.length ? r.rows.map(x => `<tr><td>${esc(x.id)}</td><td>${esc(x.name)}</td><td>${esc(x.programme)}</td><td>${esc(x.owner)}</td><td>${esc(x.status)}</td><td>${esc(x.risk)}</td>
+    <td style="${x.next && x.next < today ? 'color:var(--red);font-weight:600':''}">${esc(x.next)}</td></tr>`).join('') : '<tr><td colspan="7" class="muted">No register chosen or it is empty.</td></tr>');
+}
+
+// ---------- settings
+document.querySelectorAll('#stabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#stabs button').forEach(x => x.classList.toggle('on', x===b));
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.id === 't-' + b.dataset.t));
+});
+async function openSettings(){
+  STATE = await api('get_state'); const s = STATE.settings;
+  $('#sProvider').innerHTML = Object.entries(STATE.providers).map(([k,p]) => `<option value="${esc(k)}" ${k===s.provider?'selected':''}>${esc(p.label)}</option>`).join('');
+  renderProviderBox();
+  $('#fbList').innerHTML = Object.entries(STATE.providers).filter(([k])=>k!=='none').map(([k,p]) => `<label style="display:block"><input type="checkbox" data-fb="${esc(k)}" ${(s.fallbacks||[]).includes(k)?'checked':''}> ${esc(p.label)}${p.needs_key&&!p.key_set?' <span class="muted">(no key)</span>':''}</label>`).join('');
+  $('#sBudgetCloud').value = s.budget_chars.cloud; $('#sBudgetLocal').value = s.budget_chars.local; $('#sXB').checked = !!s.allow_cross_border_fallback;
+  $('#sMaster').value = s.master_path || ''; $('#sTemplate').value = s.template_path || ''; renderTplInfo(); $('#sOCR').checked = !!s.ocr; $('#sMaxMb').value = s.max_file_mb;
+  $('#sOwner').value = s.owner_name || ''; $('#sRole').value = s.owner_role || ''; $('#sEmail').value = s.owner_email || '';
+  $('#sMask').checked = !!s.mask_pii; $('#sLogOut').checked = !!s.log_outbound;
+  $('#privInfo').innerHTML = `API keys are stored in <b>${esc(STATE.keyring)}</b> (Windows Credential Manager), never in files.<br>Settings & session files: ${esc(STATE.app_dir)}<br>Cloud providers receive only masked excerpts; datasets of people are never read beyond their column names.`;
+  renderOrg();
+  $('#settings').classList.add('on');
+}
+function closeSettings(){ $('#settings').classList.remove('on'); renderHeader(); }
+function renderProviderBox(){
+  const k = $('#sProvider').value, P = STATE.providers[k], s = STATE.settings;
+  $('#sModel').value = (s.models||{})[k] || ''; $('#sModel').placeholder = P.default_model || (k==='ollama'?'e.g. qwen3:8b — click List':'model id');
+  $('#sModel').disabled = k === 'none';
+  const res = {outside_india:'Data is processed outside India (cross-border transfer). Identifiers are masked first.', india:'India-hosted provider.', local:'Runs on this laptop; nothing leaves it.', declared:'Declare where this endpoint processes data:'}[P.residency] || '';
+  let h = `<div class="banner ${P.residency==='outside_india'?'warn':'info'} small">${esc(res)}</div>`;
+  if (k === 'custom') h += `<select id="sResidency"><option value="india" ${s.custom_residency==='india'?'selected':''}>India</option><option value="outside_india" ${s.custom_residency!=='india'&&s.custom_residency!=='local'?'selected':''}>Outside India</option><option value="local" ${s.custom_residency==='local'?'selected':''}>Local / on-prem</option></select>`;
+  if (['ollama','custom','openai','anthropic','gemini','sarvam'].includes(k)) h += `<label class="f" style="margin-top:8px">Base URL</label><input type="text" id="sBase" placeholder="${esc(P.default_base_url)}" value="${esc((s.base_urls||{})[k]||'')}">`;
+  if (P.needs_key) h += `<label class="f" style="margin-top:8px">API key ${P.key_set?'<span class="pill high">saved</span>':'<span class="pill low">not set</span>'}</label>
+      <div class="row" style="flex-wrap:nowrap"><input type="password" id="sKey" placeholder="${P.key_set?'•••••••• (saved — paste to replace)':'Paste key'}" autocomplete="off"><button class="btn" onclick="saveKey()">Save key</button>${P.key_set?'<button class="btn danger" onclick="delKey()">Remove</button>':''}</div>`;
+  if (k === 'ollama') h += `<div class="small muted" style="margin-top:6px">Install Ollama, run <code>ollama pull qwen3:8b</code> (or another model), then click List.</div>`;
+  $('#provBox').innerHTML = h;
+}
+async function saveKey(){ const k = $('#sProvider').value; const r = await api('set_api_key', k, $('#sKey').value); toast(r.message || (r.ok?'Saved':'Failed')); STATE = await api('get_state'); renderProviderBox(); }
+async function delKey(){ const k = $('#sProvider').value; await api('delete_api_key', k); STATE = await api('get_state'); renderProviderBox(); }
+async function listModels(){
+  await saveAI(true); const r = await api('list_models', $('#sProvider').value);
+  if (!r.ok) return toast(r.message || 'Could not list models', 5000);
+  $('#modelList').innerHTML = r.models.map(m => `<option value="${esc(m)}">`).join(''); toast(`${r.models.length} models — pick one in the Model box`);
+}
+async function saveAI(quiet){
+  const k = $('#sProvider').value, models = Object.assign({}, STATE.settings.models), bases = Object.assign({}, STATE.settings.base_urls);
+  models[k] = $('#sModel').value.trim(); if ($('#sBase')) bases[k] = $('#sBase').value.trim();
+  const patch = {provider:k, models, base_urls:bases, fallbacks:[...document.querySelectorAll('[data-fb]')].filter(c=>c.checked).map(c=>c.dataset.fb),
+    allow_cross_border_fallback: $('#sXB').checked, budget_chars:{cloud:+$('#sBudgetCloud').value||45000, local:+$('#sBudgetLocal').value||14000}};
+  if ($('#sResidency')) patch.custom_residency = $('#sResidency').value;
+  STATE = await api('save_settings', patch); renderHeader(); if (!quiet) toast('Saved');
+}
+async function testProvider(){ await saveAI(true); $('#testRes').textContent = 'Testing…'; const r = await api('test_provider', $('#sProvider').value); $('#testRes').innerHTML = `<span style="color:${r.ok?'var(--green)':'var(--red)'}">${esc(r.message)}</span>`; }
+async function pickTemplate(){ const r = await api('choose_template'); STATE = await api('get_state'); $('#sTemplate').value = STATE.settings.template_path || ''; renderTplInfo(); renderSetup(); refreshLists(); renderOrg(); if (r.message) toast(r.message, 6000); }
+function renderTplInfo(){ const k = STATE.template_kind; $('#tplInfo').textContent = STATE.template ? `Columns and dropdowns read from: ${STATE.template}` + (k==='master'?' (the register itself — set a template to create new registers)':'') : 'No template set.'; }
+async function saveReg(){ STATE = await api('save_settings', {master_path:$('#sMaster').value.trim(), template_path:$('#sTemplate').value.trim(), ocr:$('#sOCR').checked, max_file_mb:+$('#sMaxMb').value||60}); renderHeader(); renderTplInfo(); renderSetup(); refreshLists(); renderOrg(); toast(STATE.schema_error || 'Saved'); }
+async function saveMe(){ STATE = await api('save_settings', {owner_name:$('#sOwner').value.trim(), owner_role:$('#sRole').value.trim(), owner_email:$('#sEmail').value.trim()}); toast('Saved'); }
+async function savePriv(){ STATE = await api('save_settings', {mask_pii:$('#sMask').checked, log_outbound:$('#sLogOut').checked}); toast('Saved'); }
+function renderOrg(){
+  const o = STATE.org_defaults; $('#orgPath').textContent = STATE.org_defaults_path;
+  if (!STATE.schema){ $('#orgTable').innerHTML = '<tr><td class="muted">Set the ROPA template first.</td></tr>'; return; }
+  const fields = o.fields || {}; const sc = STATE.schema.fields.filter(f => !['Activity ID','Activity Name','Version','Last Reviewed Date','Next Review Date','Owner Name','Owner Email','Owner Role'].includes(f.header));
+  $('#orgTable').innerHTML = `<tr><th style="width:34%">Field</th><th>Default value</th></tr>` + sc.map(f => {
+    const v = fields[f.header] || ''; const ph = String(v).startsWith('<');
+    const inp = f.kind === 'dropdown' ? `<select data-org="${esc(f.header)}">${['', ...f.allowed].map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('')}</select>`
+      : `<input type="text" data-org="${esc(f.header)}" value="${esc(v)}" style="${ph?'background:#fff8e1':''}">`;
+    return `<tr><td>${esc(f.header)}</td><td>${inp}</td></tr>`; }).join('');
+  $('#orgPattern').value = o.activity_id_pattern || 'PF-{FUNC}-{PROG}-{NUM}'; $('#orgCad').value = o.review_cadence_months || 3;
+}
+async function saveOrg(){
+  const o = JSON.parse(JSON.stringify(STATE.org_defaults)); o.fields = o.fields || {};
+  document.querySelectorAll('[data-org]').forEach(el => { if (el.value.trim()) o.fields[el.dataset.org] = el.value.trim(); else delete o.fields[el.dataset.org]; });
+  o.activity_id_pattern = $('#orgPattern').value.trim() || 'PF-{FUNC}-{PROG}-{NUM}'; o.review_cadence_months = +$('#orgCad').value || 3;
+  const r = await api('save_org_defaults', o); STATE = await api('get_state'); toast('Saved to ' + r.path);
+}
+boot().catch(e => { document.body.innerHTML = '<div class="empty">Could not start: ' + esc(e.message || e) + '</div>'; });
+</script>
+</body>
+</html>

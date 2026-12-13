@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+build/
+dist/
+dist_onedir/
+*.spec.bak
+selftest*.json
+ROPA-Assistant-portable.zip
+assets/ROPA_Template*.xlsx
+*.xlsx.ropa-lock
+_ROPA_backups/

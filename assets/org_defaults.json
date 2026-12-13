@@ -1,0 +1,37 @@
+{
+  "_readme": "Maintained by the DPO / DPDP Working Group. Values in 'fields' pre-fill every ROPA row when project documents say nothing more specific. Replace every <PLACEHOLDER>. Leave a value empty to not pre-fill it.",
+  "fields": {
+    "Notice ID + Version": "<PF-NOTICE-BENEFICIARY-v1.0>",
+    "Mechanism for Withdrawal": "<Tell field staff or call the PF helpline; recorded in the programme register / app; same channel as consent>",
+    "Encryption at Rest": "AES-256",
+    "Encryption in Transit": "TLS 1.2",
+    "Access Review Cadence": "Quarterly",
+    "Audit Log Location": "<System audit log; retained 1 year minimum (Rule 6)>",
+    "Backup Strategy": "<Daily encrypted backup to India region; tested quarterly>",
+    "Backup Retention": "<30 days rolling>",
+    "Deletion Evidence Type": "<System purge log + signed deletion certificate>",
+    "Anonymisation Standard": "<Aggregation at block/district level for dashboards; pseudonymised IDs for analysis>",
+    "Rights Mechanism (Access/Correct/Erase/Nominate)": "<Request via helpline/email/field staff; verified and logged in the DPDP rights register>",
+    "Grievance Channel": "<grievance@piramalfoundation.org | helpline 1800-XXX-XXXX | field staff>",
+    "Grievance Languages": "<English, Hindi + programme state language>",
+    "Grievance TAT (days)": "30",
+    "Escalation Path": "<Programme Lead -> DPO -> DPDP Working Group -> Data Protection Board of India>",
+    "Breach Playbook Ref": "<PF-DPDP-BREACH-SOP-v1>",
+    "Consent Manager Used?": "No",
+    "Approval Status": "Draft"
+  },
+  "function_codes": {
+    "Operations": "OPS", "HR": "HR", "Admin": "ADM", "Finance": "FIN", "IT": "IT", "BIDA": "BIDA",
+    "Gandhi Fellowship": "GF", "Karuna Fellowship": "KF", "Marketing": "MKT", "Communications": "COM",
+    "Programme - Health": "PH", "Programme - Education": "PE", "Legal & Compliance": "LGL",
+    "Partnerships": "PTN", "Donor Relations": "DR"
+  },
+  "programme_codes": {
+    "TBMJA / StopTB": "TB", "AMRIT": "AMRIT", "DHIS2": "DHIS2", "Nikshay": "NIKSHAY", "ODK": "ODK",
+    "AI Didi": "AIDIDI", "DRISHTI": "DRISHTI", "ABDM Integration": "ABDM", "Gandhi Fellowship": "GF",
+    "Karuna Fellowship": "KF", "PSL": "PSL", "Corporate / Admin": "CORP", "Other": ""
+  },
+  "activity_id_pattern": "PF-{FUNC}-{PROG}-{NUM}",
+  "review_cadence_months": 3,
+  "pii_keep_email_domains": ["piramalfoundation.org", "piramal.com"]
+}

@@ -1,0 +1,1 @@
+{"programs": [{"name": "TBMJA Case Tracking"}], "trackedEntityAttributes": [{"name": "Full name", "valueType": "TEXT"}, {"name": "Date of birth", "valueType": "DATE"}, {"name": "Phone number", "valueType": "PHONE_NUMBER"}], "dataElements": [{"name": "Treatment outcome", "valueType": "TEXT"}]}

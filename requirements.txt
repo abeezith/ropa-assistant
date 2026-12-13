@@ -1,0 +1,12 @@
+# Runtime (tested versions as minimums)
+openpyxl>=3.1.5
+pypdfium2>=4.30
+python-docx>=1.1
+python-pptx>=1.0
+xlrd>=2.0
+extract-msg>=0.48
+rapidocr_onnxruntime>=1.2
+requests>=2.32
+truststore>=0.9
+keyring>=25.0
+pywebview>=5.3

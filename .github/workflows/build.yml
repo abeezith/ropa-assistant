@@ -1,0 +1,66 @@
+name: Build Windows app
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Unit tests
+        run: python -m pytest -q tests
+
+      - name: Self-test from source
+        run: python app.py --selftest selftest_source.json
+
+      - name: Build one-file exe
+        run: pyinstaller --noconfirm ropa_assistant.spec
+
+      - name: Self-test the built exe
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath "dist\ROPA-Assistant.exe" -ArgumentList "--selftest","selftest_exe.json" -Wait -PassThru
+          Get-Content selftest_exe.json
+          if ($p.ExitCode -ne 0) { throw "Self-test of the built exe failed" }
+
+      - name: Build one-folder version (faster start)
+        shell: pwsh
+        run: |
+          $env:ROPA_ONEDIR = "1"
+          pyinstaller --noconfirm --distpath dist_onedir ropa_assistant.spec
+          Compress-Archive -Path dist_onedir\ROPA-Assistant\* -DestinationPath ROPA-Assistant-portable.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ROPA-Assistant-windows
+          path: |
+            dist/ROPA-Assistant.exe
+            ROPA-Assistant-portable.zip
+            selftest_exe.json
+
+      - name: Publish release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/ROPA-Assistant.exe
+            ROPA-Assistant-portable.zip
