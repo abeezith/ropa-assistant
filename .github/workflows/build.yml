@@ -13,6 +13,7 @@ permissions:
 jobs:
   windows:
     runs-on: windows-latest
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
 
@@ -36,6 +37,7 @@ jobs:
         run: pyinstaller --noconfirm ropa_assistant.spec
 
       - name: Self-test the built exe
+        timeout-minutes: 8
         shell: pwsh
         run: |
           $p = Start-Process -FilePath "dist\ROPA-Assistant.exe" -ArgumentList "--selftest","selftest_exe.json" -Wait -PassThru
@@ -50,11 +52,12 @@ jobs:
           Compress-Archive -Path dist_onedir\ROPA-Assistant\* -DestinationPath ROPA-Assistant-portable.zip
 
       - name: Self-test the portable build as if downloaded (Mark of the Web)
+        timeout-minutes: 8
         shell: pwsh
         run: |
           # Simulate a zip downloaded from the internet and extracted with Explorer: every file gets Zone.Identifier.
           python tools/mark_downloaded.py dist_onedir\ROPA-Assistant
-          $p = Start-Process -FilePath "dist_onedir\ROPA-Assistant\ROPA-Assistant.exe" -ArgumentList "--selftest","selftest_motw.json" -Wait -PassThru
+          $p = Start-Process -FilePath "dist_onedir\ROPA-Assistant\ROPA-Assistant.exe" -ArgumentList "--selftest","selftest_motw.json" -Wait -PassThru -NoNewWindow
           Get-Content selftest_motw.json
           $r = Get-Content selftest_motw.json | ConvertFrom-Json
           if ($p.ExitCode -ne 0) { throw "Portable build failed when marked as downloaded" }
