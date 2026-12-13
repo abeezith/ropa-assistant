@@ -46,6 +46,9 @@ class Api:
     def __init__(self, transport=None):
         self.window = None
         self.transport = transport        # injected in tests/selftest
+        self.dialog_broker = None         # browser mode: runs dialogs on the Tk main thread
+        self.ui_mode = "window"
+        self.webview_error = ""
         self.settings = S.load_settings()
         self._load_schema()
         self.org, self.org_path = S.load_org_defaults(self.settings)
@@ -75,6 +78,9 @@ class Api:
             path = self.pick_file("template_open")
         if not path:
             return {"ok": False, "message": "Cancelled"}
+        path = path.strip().strip('"')
+        if not os.path.isfile(path):
+            return {"ok": False, "message": f"File not found: {path}"}
         st = self.save_settings({"template_path": path})
         return {"ok": self.schema is not None, "message": self.schema_error, "state": st}
 
@@ -106,7 +112,8 @@ class Api:
                 "template_kind": self.template_kind,
                 "org_defaults": self.org, "org_defaults_path": self.org_path, "template": self.template,
                 "master": self._master_info(), "keyring": S.keyring_backend_name(), "platform": sys.platform,
-                "session": self._session_brief(), "app_dir": S.app_dir()}
+                "session": self._session_brief(), "app_dir": S.app_dir(),
+                "ui_mode": self.ui_mode, "webview_error": self.webview_error}
 
     def save_settings(self, patch):
         for k, v in (patch or {}).items():
@@ -192,9 +199,14 @@ class Api:
             if p and save and not p.lower().endswith(".xlsx"):
                 p += ".xlsx"
             return p
-        return self._tk_dialog("save" if save else "open")
+        name = None
+        if save:
+            name = "PF_ROPA_Master_Register.xlsx" if purpose == "master_new" else self._draft_name()
+        return self._tk_dialog("save" if save else "open", name)
 
-    def _tk_dialog(self, kind):
+    def _tk_dialog(self, kind, initialfile=None):
+        if self.dialog_broker is not None:
+            return self.dialog_broker.ask(kind, initialfile)
         try:
             import tkinter as tk
             from tkinter import filedialog
@@ -204,12 +216,13 @@ class Api:
             if kind == "folder":
                 p = filedialog.askdirectory()
             elif kind == "save":
-                p = filedialog.asksaveasfilename(defaultextension=".xlsx", filetypes=[("Excel", "*.xlsx")])
+                p = filedialog.asksaveasfilename(defaultextension=".xlsx", initialfile=initialfile or "", filetypes=[("Excel", "*.xlsx")])
             else:
                 p = filedialog.askopenfilename(filetypes=[("Excel", "*.xlsx")])
             root.destroy()
             return p or None
         except Exception:
+            log.error("dialog failed: %s", traceback.format_exc())
             return None
 
     def open_path(self, path):
@@ -636,6 +649,7 @@ class Api:
             path = self.pick_file("master_open")
         if not path:
             return {"ok": False, "message": "Cancelled"}
+        path = path.strip().strip('"')
         self.save_settings({"master_path": path})
         return {"ok": True, "path": path}
 

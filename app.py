@@ -36,6 +36,76 @@ def _trust_windows_certs():
         pass
 
 
+def _unblock_downloaded_files():
+    """Remove Windows' 'downloaded from the internet' mark (Zone.Identifier stream) from bundled DLLs.
+
+    Files extracted from a downloaded zip carry this mark, and .NET Framework then refuses to load
+    pythonnet's Python.Runtime.dll ("Failed to resolve Python.Runtime.Loader.Initialize"), which
+    stops the desktop window (WebView2) from starting.
+    """
+    if sys.platform != "win32" or not getattr(sys, "frozen", False):
+        return 0
+    roots = {getattr(sys, "_MEIPASS", ""), os.path.dirname(sys.executable)}
+    n = 0
+    for root in filter(None, roots):
+        for dirpath, _, files in os.walk(root):
+            for f in files:
+                if f.lower().endswith((".dll", ".exe", ".pyd")):
+                    try:
+                        os.remove(os.path.join(dirpath, f) + ":Zone.Identifier")
+                        n += 1
+                    except OSError:
+                        pass
+    return n
+
+
+class DialogBroker:
+    """Runs file/folder dialogs on the Tk main thread when the UI is in the browser (Tk is not thread-safe)."""
+
+    def __init__(self, root):
+        import queue
+        self.root, self.q = root, queue.Queue()
+
+    def ask(self, kind, initialfile=None, timeout=900):
+        import threading
+        ev, box = threading.Event(), {}
+        self.q.put((kind, initialfile, ev, box))
+        ev.wait(timeout)
+        return box.get("path")
+
+    def pump(self):
+        import queue
+        try:
+            while True:
+                kind, initialfile, ev, box = self.q.get_nowait()
+                try:
+                    box["path"] = self._run(kind, initialfile)
+                except Exception:
+                    logging.error("dialog failed: %s", traceback.format_exc())
+                finally:
+                    ev.set()
+        except queue.Empty:
+            pass
+        self.root.after(150, self.pump)
+
+    def _run(self, kind, initialfile):
+        from tkinter import filedialog
+        self.root.deiconify()
+        self.root.lift()
+        self.root.attributes("-topmost", True)
+        try:
+            if kind == "folder":
+                p = filedialog.askdirectory(parent=self.root, title="Choose the project folder")
+            elif kind == "save":
+                p = filedialog.asksaveasfilename(parent=self.root, defaultextension=".xlsx", initialfile=initialfile or "",
+                                                 filetypes=[("Excel workbook", "*.xlsx")])
+            else:
+                p = filedialog.askopenfilename(parent=self.root, filetypes=[("Excel workbook", "*.xlsx")])
+        finally:
+            self.root.attributes("-topmost", False)
+        return p or None
+
+
 class JsApi:
     """Facade for pywebview: only plain methods, no nested objects for pywebview to walk."""
 
@@ -66,8 +136,13 @@ def run_gui(force_browser=False, port=0):
             api.window = win
             webview.start(http_server=True, icon=resource_path("assets", "icon.ico") if sys.platform != "win32" else None)
             return 0
-        except Exception:
+        except Exception as e:
             logging.error("WebView unavailable, falling back to browser: %s", traceback.format_exc())
+            api.ui_mode = "browser"
+            api.webview_error = f"{type(e).__name__}: {str(e)[:200]}"
+            api.window = None
+    else:
+        api.ui_mode = "browser"
     from ropa.server import serve
     import threading
     import webbrowser
@@ -77,8 +152,15 @@ def run_gui(force_browser=False, port=0):
         import tkinter as tk
         root = tk.Tk()
         root.title(APP_NAME)
-        root.geometry("420x150")
-        tk.Label(root, text=f"{APP_NAME} is running in your browser.\n{url}", pady=14).pack()
+        root.geometry("440x160")
+        try:
+            root.iconbitmap(resource_path("assets", "icon.ico"))
+        except Exception:
+            pass
+        broker = DialogBroker(root)
+        api.dialog_broker = broker
+        root.after(150, broker.pump)
+        tk.Label(root, text=f"{APP_NAME} is running in your browser.\n{url}\nFile and folder pickers open from this window.", pady=14).pack()
         row = tk.Frame(root)
         row.pack()
         tk.Button(row, text="Open in browser", width=16, command=lambda: webbrowser.open(url)).pack(side="left", padx=6)
@@ -94,13 +176,14 @@ def run_gui(force_browser=False, port=0):
     return 0
 
 
-def selftest(out_path):
+def selftest(out_path, unblocked=0):
     """End-to-end check of a frozen build: extraction, OCR, masking, mock AI, register write, keyring, webview import."""
     report = {"ok": False, "checks": {}, "platform": sys.platform, "python": sys.version}
     work = tempfile.mkdtemp(prefix="ropa_selftest_")
     os.environ["APPDATA"] = os.path.join(work, "appdata")
     os.environ["ROPA_ANTHROPIC_API_KEY"] = "selftest"
     c = report["checks"]
+    c["unblocked_files"] = unblocked
     try:
         from ropa.api import Api
         from ropa.mock import MockTransport
@@ -156,6 +239,8 @@ def selftest(out_path):
             import webview  # noqa
             c["webview_import"] = True
             if sys.platform == "win32":
+                import clr  # noqa  (initialises pythonnet: fails on blocked DLLs)
+                import webview.platforms.winforms  # noqa
                 import webview.platforms.edgechromium  # noqa
                 c["edgechromium_import"] = True
         except Exception as e:
@@ -182,9 +267,12 @@ def main():
     ap.add_argument("--port", type=int, default=0)
     ap.add_argument("--selftest", metavar="REPORT_JSON")
     a = ap.parse_args()
+    unblocked = _unblock_downloaded_files()
     if a.selftest:
-        return selftest(a.selftest)
+        return selftest(a.selftest, unblocked)
     _setup_logging()
+    if unblocked:
+        logging.info("Removed download mark from %d bundled files", unblocked)
     _trust_windows_certs()
     return run_gui(a.browser, a.port)
 

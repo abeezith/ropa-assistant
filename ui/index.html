@@ -117,6 +117,7 @@ pre.doc{white-space:pre-wrap;font:12px/1.5 Consolas,monospace;max-height:60vh;ov
   <button data-v="register"><span class="num">≡</span>Register overview</button>
 </nav>
 <main>
+<div id="modeBanner"></div>
 <!-- 1. PROJECT -->
 <section class="view on" id="v-project">
   <div id="setupCard"></div>
@@ -327,6 +328,7 @@ function enable(v, on=true){ const b=document.querySelector(`#nav button[data-v=
 async function boot(){
   STATE = await api('get_state');
   renderHeader();
+  renderMode();
   renderSetup();
   fillSelect($('#pProg'), ['', ...(LISTS().programme||[])]);
   fillSelect($('#pDept'), ['', ...(LISTS().dept||[])]);
@@ -342,9 +344,15 @@ function renderSetup(){
   el.innerHTML = `<div class="card"><h2>First-time setup</h2>
     <div class="banner warn">${esc(STATE.schema_error || "This app does not include your organisation's ROPA template. Point it to the template (or to an existing master register) once.")}</div>
     <div class="row"><button class="btn primary" id="setTpl">Choose ROPA template…</button><button class="btn" id="setMaster">Choose existing master register…</button></div>
+    <div class="row" style="margin-top:10px;flex-wrap:nowrap"><input type="text" id="tplPath" placeholder="…or paste the full path, e.g. C:\\Users\\you\\Documents\\ROPA_Template_v2.xlsx"><button class="btn" id="tplUse">Use this path</button></div>
     <p class="small muted">Tip for the DPO: save the template as <b>ROPA_Template*.xlsx</b> in the same shared folder as the master register and every user picks it up automatically.</p></div>`;
   $('#setTpl').onclick = async () => { const r = await api('choose_template'); STATE = await api('get_state'); renderSetup(); renderHeader(); refreshLists(); if (r.message) toast(r.message, 6000); };
   $('#setMaster').onclick = async () => { await api('choose_master'); STATE = await api('get_state'); renderSetup(); renderHeader(); refreshLists(); };
+  $('#tplUse').onclick = async () => { const v = $('#tplPath').value.trim(); if (!v) return toast('Paste the template path first');
+    const r = await api('choose_template', v); STATE = await api('get_state'); renderSetup(); renderHeader(); refreshLists(); toast(r.ok ? 'Template loaded' : (r.message || 'Could not read that file'), 6000); };
+}
+function renderMode(){
+  $('#modeBanner').innerHTML = STATE.ui_mode === 'browser' ? `<div class="banner warn small" style="max-width:1280px;margin:0 auto 12px">Running in your browser${STATE.webview_error ? ' because the desktop window could not start' : ''}. File and folder pickers open from the small “ROPA Assistant” window on your taskbar; you can also paste paths.${STATE.webview_error ? ` <span class="muted">(${esc(STATE.webview_error)})</span>` : ''}</div>` : '';
 }
 function refreshLists(){ fillSelect($('#pProg'), ['', ...(LISTS().programme||[])], $('#pProg').value); fillSelect($('#pDept'), ['', ...(LISTS().dept||[])], $('#pDept').value); }
 function fillSelect(sel, vals, cur){ sel.innerHTML = vals.map(v => `<option ${v===cur?'selected':''}>${esc(v)}</option>`).join(''); }
@@ -664,7 +672,7 @@ async function saveAI(quiet){
 async function testProvider(){ await saveAI(true); $('#testRes').textContent = 'Testing…'; const r = await api('test_provider', $('#sProvider').value); $('#testRes').innerHTML = `<span style="color:${r.ok?'var(--green)':'var(--red)'}">${esc(r.message)}</span>`; }
 async function pickTemplate(){ const r = await api('choose_template'); STATE = await api('get_state'); $('#sTemplate').value = STATE.settings.template_path || ''; renderTplInfo(); renderSetup(); refreshLists(); renderOrg(); if (r.message) toast(r.message, 6000); }
 function renderTplInfo(){ const k = STATE.template_kind; $('#tplInfo').textContent = STATE.template ? `Columns and dropdowns read from: ${STATE.template}` + (k==='master'?' (the register itself — set a template to create new registers)':'') : 'No template set.'; }
-async function saveReg(){ STATE = await api('save_settings', {master_path:$('#sMaster').value.trim(), template_path:$('#sTemplate').value.trim(), ocr:$('#sOCR').checked, max_file_mb:+$('#sMaxMb').value||60}); renderHeader(); renderTplInfo(); renderSetup(); refreshLists(); renderOrg(); toast(STATE.schema_error || 'Saved'); }
+async function saveReg(){ STATE = await api('save_settings', {master_path:$('#sMaster').value.trim().replace(/^"|"$/g,''), template_path:$('#sTemplate').value.trim().replace(/^"|"$/g,''), ocr:$('#sOCR').checked, max_file_mb:+$('#sMaxMb').value||60}); renderHeader(); renderTplInfo(); renderSetup(); refreshLists(); renderOrg(); toast(STATE.schema_error || 'Saved'); }
 async function saveMe(){ STATE = await api('save_settings', {owner_name:$('#sOwner').value.trim(), owner_role:$('#sRole').value.trim(), owner_email:$('#sEmail').value.trim()}); toast('Saved'); }
 async function savePriv(){ STATE = await api('save_settings', {mask_pii:$('#sMask').checked, log_outbound:$('#sLogOut').checked}); toast('Saved'); }
 function renderOrg(){

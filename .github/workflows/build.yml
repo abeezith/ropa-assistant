@@ -49,6 +49,17 @@ jobs:
           pyinstaller --noconfirm --distpath dist_onedir ropa_assistant.spec
           Compress-Archive -Path dist_onedir\ROPA-Assistant\* -DestinationPath ROPA-Assistant-portable.zip
 
+      - name: Self-test the portable build as if downloaded (Mark of the Web)
+        shell: pwsh
+        run: |
+          # Simulate a zip downloaded from the internet and extracted with Explorer: every file gets Zone.Identifier.
+          Get-ChildItem -Recurse -File dist_onedir\ROPA-Assistant | ForEach-Object { Set-Content -Path $_.FullName -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3" }
+          $p = Start-Process -FilePath "dist_onedir\ROPA-Assistant\ROPA-Assistant.exe" -ArgumentList "--selftest","selftest_motw.json" -Wait -PassThru
+          Get-Content selftest_motw.json
+          $r = Get-Content selftest_motw.json | ConvertFrom-Json
+          if ($p.ExitCode -ne 0) { throw "Portable build failed when marked as downloaded" }
+          if ($r.checks.unblocked_files -lt 1) { throw "Download mark was not removed" }
+
       - uses: actions/upload-artifact@v4
         with:
           name: ROPA-Assistant-windows
