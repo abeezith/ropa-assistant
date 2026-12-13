@@ -52,7 +52,6 @@ jobs:
           dotnet-version: "8.0.x"
 
       - name: Schema validation with Microsoft Open XML SDK
-        continue-on-error: true
         shell: pwsh
         run: dotnet run --project tools/OoxmlValidate -- (Get-ChildItem selftest_files/*.xlsx).FullName
 
